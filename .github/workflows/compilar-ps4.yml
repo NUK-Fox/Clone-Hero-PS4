@@ -1,0 +1,43 @@
+name: Compilar CH para PS4
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compilar com OpenOrbis
+        run: |
+          docker run --rm --user 0:0 \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            openorbisofficial/toolchain:latest bash -euc '
+              export DEBIAN_FRONTEND=noninteractive HOME=/root
+              apt-get update
+              apt-get install -y python3 ca-certificates curl unzip
+              for tool in clang clang++ ld.lld llvm-ar; do
+                if ! command -v "$tool" >/dev/null; then
+                  src="$(find /usr/lib/llvm-*/bin -name "$tool" | sort -V | tail -1)"
+                  test -n "$src"
+                  ln -sf "$src" "/usr/local/bin/$tool"
+                fi
+              done
+              bash build_pkg.sh
+              test -s hero.pkg
+            '
+
+      - name: Salvar PKG
+        uses: actions/upload-artifact@v4
+        with:
+          name: CH-PS4
+          path: hero.pkg
+          if-no-files-found: error
+          retention-days: 7
