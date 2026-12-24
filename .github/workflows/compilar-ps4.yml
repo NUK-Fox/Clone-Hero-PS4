@@ -18,7 +18,11 @@ jobs:
             apt-get install -y python3 ca-certificates curl unzip clang llvm lld build-essential
             sed -i "/^#include <orbis\/libkernel.h>/i typedef unsigned short u_short; typedef unsigned int u_int;" ps4_main.cpp
                         sed -i "s| -lc++ | $(gcc -print-libgcc-file-name) -lc++ |" build_pkg.sh
-            bash build_pkg.sh
+                        tools="$OO_PS4_TOOLCHAIN/bin/linux"
+            ls -l "$tools"
+            chmod +x "$tools/create-fself" "$tools/PkgTool.Core"
+            export PATH="$tools:$PATH"
+            bash -x build_pkg.sh
             test -s hero.pkg
           '
       - uses: actions/upload-artifact@v4
