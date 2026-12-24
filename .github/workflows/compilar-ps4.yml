@@ -17,6 +17,7 @@ jobs:
             apt-get update
             apt-get install -y python3 ca-certificates curl unzip clang llvm lld build-essential
             sed -i "/^#include <orbis\/libkernel.h>/i typedef unsigned short u_short; typedef unsigned int u_int;" ps4_main.cpp
+                        sed -i "s| -lc++ | $(gcc -print-libgcc-file-name) -lc++ |" build_pkg.sh
             bash build_pkg.sh
             test -s hero.pkg
           '
