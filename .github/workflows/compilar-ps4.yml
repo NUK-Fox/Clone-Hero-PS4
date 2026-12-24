@@ -18,7 +18,10 @@ jobs:
             apt-get install -y python3 ca-certificates curl unzip clang llvm lld build-essential
             sed -i "/^#include <orbis\/libkernel.h>/i typedef unsigned short u_short; typedef unsigned int u_int;" ps4_main.cpp
                         sed -i "s| -lc++ | $(gcc -print-libgcc-file-name) -lc++ |" build_pkg.sh
-                        tools="$OO_PS4_TOOLCHAIN/bin/linux"
+                                    curl -fLsS --retry 3 https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.3/toolchain-llvm-12.zip -o /tmp/oo12.zip
+            unzip -p /tmp/oo12.zip toolchain-llvm-12.tar.gz | tar -xz -C /tmp
+            export OO_PS4_TOOLCHAIN=/tmp/OpenOrbis/PS4Toolchain
+            tools="$OO_PS4_TOOLCHAIN/bin/linux"
             ls -l "$tools"
             chmod +x "$tools/create-fself" "$tools/PkgTool.Core"
             export PATH="$tools:$PATH"
