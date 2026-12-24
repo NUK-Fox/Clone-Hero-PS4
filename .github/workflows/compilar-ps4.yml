@@ -16,6 +16,7 @@ jobs:
             export PATH="/usr/lib/llvm-12/bin:$PATH"
             apt-get update
             apt-get install -y python3 ca-certificates curl unzip clang llvm lld build-essential
+            sed -i "/^#include <orbis\/libkernel.h>/i typedef unsigned short u_short; typedef unsigned int u_int;" ps4_main.cpp
             bash build_pkg.sh
             test -s hero.pkg
           '
