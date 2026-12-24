@@ -1,51 +1,27 @@
 name: Compilar CH para PS4
-
-on:
-  workflow_dispatch:
-
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-
     steps:
-      - name: Baixar projeto
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-
       - name: Compilar com OpenOrbis
         run: |
-          docker run --rm --user 0:0 \
-            -v "$GITHUB_WORKSPACE:/workspace" \
-            -w /workspace \
-            openorbisofficial/toolchain:latest bash -euxc '
-              export HOME=/root
-              export DEBIAN_FRONTEND=noninteractive
-              export PATH="/usr/lib/llvm-12/bin:$PATH"
-
-              apt-get update
-
-              apt-get install -y \
-                python3 \
-                ca-certificates \
-                curl \
-                unzip \
-                clang \
-                llvm \
-                lld \
-                build-essential
-
-              echo "Verificando compiladores..."
-
-              clang --version
-              clang++ --version
-              ld.lld --version
-
-              echo "Verificando OpenOrbis..."
-
-              echo "$OO_PS4_TOOLCHAIN"
-              ls "$OO_PS4_TOOLCHAIN/bin/linux
+          docker run --rm -u 0:0 -v "$PWD:/workspace" -w /workspace openorbisofficial/toolchain:latest bash -euxc '
+            export HOME=/root DEBIAN_FRONTEND=noninteractive
+            export PATH="/usr/lib/llvm-12/bin:$PATH"
+            apt-get update
+            apt-get install -y python3 ca-certificates curl unzip clang llvm lld build-essential
+            bash build_pkg.sh
+            test -s hero.pkg
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CH-PS4
+          path: hero.pkg
+          if-no-files-found: error
+          retention-days: 7
